@@ -73,7 +73,7 @@ describe("admin product form", () => {
     await fillAndSave();
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Another product already uses this slug — choose a different one.",
+      "Slug exists.",
     );
     expect(router.push).not.toHaveBeenCalled();
   });

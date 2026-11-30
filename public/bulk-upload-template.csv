@@ -1,0 +1,3 @@
+slug,name,categorySlug,description,retailPrice,wholesalePrice,wholesaleMoq,compareAtPrice,tone,badge,stockStatus,sizes,colors,images
+red-office-dress,Red Office Dress,dresses,A tailored office dress in classic red.,350,300,5,400,rose,new,inStock,M;L;XL,Red;Burgundy,red-office-dress-1.jpg;red-office-dress-2.jpg
+canvas-tote-bag,Canvas Tote Bag,bags,A roomy everyday tote.,120,90,10,,cream,,inStock,,Black;Coffee,canvas-tote-bag-1.jpg

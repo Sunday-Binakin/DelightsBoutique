@@ -5,7 +5,12 @@ import { BADGE_LABELS, type Product } from "@/lib/types";
 import { useCategories } from "@/lib/use-categories";
 import { PRODUCT_PAGE_SIZE, useProductsList } from "@/lib/use-products";
 import { usePagedState } from "@/lib/use-paged-state";
-import { useDeleteProduct, useCategoryProductCounts, useTotalProductCount } from "@/lib/use-admin-catalog";
+import {
+  useDeleteProduct,
+  useCategoryProductCounts,
+  useTotalProductCount,
+  usePendingProductImageSlugs,
+} from "@/lib/use-admin-catalog";
 import { formatPrice } from "@/lib/format";
 import { ProductVisual } from "@/components/ui/ProductVisual";
 import { Pagination } from "@/components/ui/Pagination";
@@ -29,6 +34,7 @@ function ProductTable({
   isLoading,
   isError,
   onRetry,
+  pendingImageSlugs,
 }: {
   products: Product[];
   selectedSlug: string | null;
@@ -37,6 +43,7 @@ function ProductTable({
   isLoading: boolean;
   isError: boolean;
   onRetry: () => void;
+  pendingImageSlugs: Set<string>;
 }) {
   if (isLoading) return <LoadingBlock />;
   if (isError) return <QueryError label="products" onRetry={onRetry} />;
@@ -81,6 +88,11 @@ function ProductTable({
                     <p className="font-medium text-foreground">{product.name}</p>
                     {product.badge && (
                       <p className="text-xs text-primary">{BADGE_LABELS[product.badge]}</p>
+                    )}
+                    {pendingImageSlugs.has(product.slug) && (
+                      <span className="mt-0.5 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                        Missing photo
+                      </span>
                     )}
                   </div>
                 </div>
@@ -147,6 +159,7 @@ export default function AdminProductsPage() {
   });
   const categoryCounts = useCategoryProductCounts(categories.map((c) => c.slug));
   const { total: totalCount } = useTotalProductCount();
+  const pendingImageSlugs = usePendingProductImageSlugs();
 
   const deleteProduct = useDeleteProduct();
   const toast = useToast();
@@ -274,6 +287,7 @@ export default function AdminProductsPage() {
               isLoading={loadingProducts}
               isError={productsErrored}
               onRetry={refetchProducts}
+              pendingImageSlugs={pendingImageSlugs}
             />
             <Pagination
               page={page}

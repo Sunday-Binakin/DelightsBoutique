@@ -44,3 +44,8 @@ next-env.d.ts
 # Playwright output
 /test-results/
 /playwright-report/
+
+# Claude Code local session state — a per-machine lock file (PID, session ID, timestamp),
+# not project config; committed by accident in the first commit, rewritten by every
+# session that uses scheduling.
+.claude/scheduled_tasks.lock

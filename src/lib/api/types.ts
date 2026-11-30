@@ -73,6 +73,22 @@ export interface BulkUploadResult {
   errorCount: number;
 }
 
+export interface MatchedImage {
+  fileName: string;
+  slug: string;
+}
+
+export interface PendingProductImages {
+  slug: string;
+  fileNames: string[];
+}
+
+export interface BulkImageMatchResult {
+  matched: MatchedImage[];
+  unmatched: string[];
+  stillPending: PendingProductImages[];
+}
+
 export interface CategoryDto {
   id: string;
   slug: string;

@@ -27,7 +27,6 @@ export default function ProductsPage() {
     const raw = new URLSearchParams(window.location.search).get("badge");
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setBadge(raw?.toLowerCase() === "bestseller" ? "bestSeller" : undefined);
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setBadgeResolved(true);
   }, []);
 

@@ -119,7 +119,9 @@ export function ProductForm({ initialProduct }: { initialProduct?: Product }) {
       if (err instanceof ApiError && err.code === "VALIDATION_ERROR" && err.fields) {
         setError(Object.values(err.fields)[0] ?? err.message);
       } else if (err instanceof ApiError && err.code === "CONFLICT") {
-        setError("Another product already uses this slug — choose a different one.");
+        // Backend message already says precisely what's in use — "Slug 'x' is already in
+        // use." or "Product name 'x' is already in use." — no need to guess which here.
+        setError(err.message);
       } else if (err instanceof ApiError) {
         setError(err.message);
       } else {
