@@ -6,6 +6,7 @@ import {
   updateProduct,
   deleteProduct as deleteProductApi,
   getProducts,
+  getPendingProductImages,
   fromProduct,
 } from "@/lib/api/products";
 import {
@@ -98,4 +99,15 @@ export function useTotalProductCount() {
     queryFn: () => getProducts({ limit: 1 }),
   });
   return { total: query.data?.total ?? 0, isLoading: query.isLoading, isError: query.isError };
+}
+
+/** Slugs still waiting on a bulk-CSV-named photo, for the products list's "Missing
+ * photo" badge — a lookup set, not the full filename detail shown in the bulk-upload
+ * page itself. */
+export function usePendingProductImageSlugs(): Set<string> {
+  const query = useQuery({
+    queryKey: ["pending-product-images"],
+    queryFn: getPendingProductImages,
+  });
+  return new Set(query.data?.map((p) => p.slug));
 }

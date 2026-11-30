@@ -1,5 +1,13 @@
 import { apiFetch } from "./client";
-import type { BulkUploadResult, CreateProductBody, Paginated, ProductDto, UpdateProductBody } from "./types";
+import type {
+  BulkImageMatchResult,
+  BulkUploadResult,
+  CreateProductBody,
+  Paginated,
+  PendingProductImages,
+  ProductDto,
+  UpdateProductBody,
+} from "./types";
 import type { Product } from "@/lib/types";
 
 export interface ProductListParams {
@@ -59,6 +67,22 @@ export function bulkUploadProducts(file: File): Promise<BulkUploadResult> {
   const formData = new FormData();
   formData.append("file", file);
   return apiFetch<BulkUploadResult>("/api/admin/products/bulk-upload", { method: "POST", formData });
+}
+
+/** Matches a batch of photos against every product still waiting on filenames named in
+ * its bulk-CSV "images" column — the second step of a bulk upload, run after the CSV
+ * itself has already created the products. */
+export function bulkMatchProductImages(files: File[]): Promise<BulkImageMatchResult> {
+  const formData = new FormData();
+  files.forEach((file) => formData.append("files", file));
+  return apiFetch<BulkImageMatchResult>("/api/admin/products/bulk-images", { method: "POST", formData });
+}
+
+/** Every product still waiting on at least one bulk-CSV-named photo — drives the
+ * "Missing photo" badge on the admin products list, not just the bulk-upload page's
+ * own in-session results. */
+export function getPendingProductImages(): Promise<PendingProductImages[]> {
+  return apiFetch<PendingProductImages[]>("/api/admin/products/pending-images");
 }
 
 /** Builds the admin create/update payload from the app's Product shape. */
