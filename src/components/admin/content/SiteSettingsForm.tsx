@@ -141,7 +141,7 @@ function SiteSettingsFormInner({ initialSettings }: { initialSettings: SiteSetti
           />
         </label>
         <label className={labelClasses}>
-          Cash on Delivery/Pickup
+          Payment confirms order
           <textarea
             rows={2}
             value={settings.cashInstructions}
