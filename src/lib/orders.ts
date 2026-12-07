@@ -34,7 +34,7 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
 export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   bankTransfer: "Bank Transfer",
   mobileMoney: "Mobile Money",
-  cashOnDeliveryOrPickup: "Cash on Delivery/Pickup",
+  cashOnDeliveryOrPickup: "Payment confirms order",
 };
 
 export const FULFILLMENT_LABELS: Record<FulfillmentMethod, string> = {
