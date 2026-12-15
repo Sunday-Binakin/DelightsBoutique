@@ -8,6 +8,7 @@ import { useSaveCategory, useDeleteCategory } from "@/lib/use-admin-catalog";
 import { ApiError } from "@/lib/api/client";
 import { slugify } from "@/lib/format";
 import { useToast } from "@/components/ui/ToastProvider";
+import { confirmDialog } from "@/components/ui/ConfirmDialogProvider";
 import { Button } from "@/components/ui/Button";
 import { ImageUpload } from "@/components/admin/ImageUpload";
 import { MediaSwatch } from "@/components/ui/MediaSwatch";
@@ -73,7 +74,8 @@ export function CategoryForm({ initialCategory }: { initialCategory?: Category }
   async function handleDelete() {
     const initial = initialCategory;
     if (!initial) return;
-    if (!confirm(`Delete "${initial.name}"? This can't be undone.`)) return;
+    const ok = await confirmDialog({ message: `Delete "${initial.name}"? This can't be undone.`, confirmLabel: "Delete" });
+    if (!ok) return;
 
     setError("");
     try {

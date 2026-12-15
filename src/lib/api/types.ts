@@ -125,9 +125,6 @@ export interface BannerDto {
   artCategorySlug: string;
   imageUrl: string | null;
   textColor: string | null;
-  /** 0-100 percentages into the photo (CSS object-position terms) — null/absent means centered. */
-  focalX?: number | null;
-  focalY?: number | null;
 }
 
 export type BannerKey = "heroMain" | "heroSide1" | "heroSide2" | "fullWidth";

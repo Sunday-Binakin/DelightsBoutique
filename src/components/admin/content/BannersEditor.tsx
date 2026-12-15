@@ -9,7 +9,6 @@ import { BANNER_LABELS, TEXT_COLOR_OPTIONS, type BannerSet } from "@/lib/banners
 import type { PlaceholderTone, PromoBannerContent } from "@/lib/types";
 import { Button } from "@/components/ui/Button";
 import { ImageUpload } from "@/components/admin/ImageUpload";
-import { FocalPointPicker } from "@/components/admin/FocalPointPicker";
 import { PromoBanner } from "@/components/home/PromoBanner";
 import { LoadingBlock } from "@/components/ui/Spinner";
 import { QueryError } from "@/components/ui/QueryError";
@@ -118,17 +117,6 @@ function BannerCard({
               : "For best results, use a wide/landscape photo (around 800×600) — a portrait photo will get cropped tightly."
           }
         />
-        {draft.imageUrl && (
-          <FocalPointPicker
-            imageUrl={draft.imageUrl}
-            focalX={draft.focalX}
-            focalY={draft.focalY}
-            onChange={(focalX, focalY) => {
-              setDraft((prev) => ({ ...prev, focalX, focalY }));
-              setSaved(false);
-            }}
-          />
-        )}
 
         <div className="grid grid-cols-2 gap-3">
           <label className={labelClasses}>

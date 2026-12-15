@@ -23,6 +23,7 @@ import { Breadcrumb } from "@/components/admin/Breadcrumb";
 import { LoadingBlock } from "@/components/ui/Spinner";
 import { QueryError } from "@/components/ui/QueryError";
 import { useToast } from "@/components/ui/ToastProvider";
+import { confirmDialog } from "@/components/ui/ConfirmDialogProvider";
 
 const ALL = "all";
 
@@ -164,8 +165,9 @@ export default function AdminProductsPage() {
   const deleteProduct = useDeleteProduct();
   const toast = useToast();
 
-  function handleDelete(slug: string, name: string) {
-    if (!confirm(`Delete "${name}"? This can't be undone.`)) return;
+  async function handleDelete(slug: string, name: string) {
+    const ok = await confirmDialog({ message: `Delete "${name}"? This can't be undone.`, confirmLabel: "Delete" });
+    if (!ok) return;
     deleteProduct.mutate(slug, {
       onSuccess: () => {
         if (selectedSlug === slug) setSelectedSlug(null);

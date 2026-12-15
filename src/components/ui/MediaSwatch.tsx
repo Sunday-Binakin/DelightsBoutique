@@ -15,10 +15,6 @@ interface MediaSwatchProps {
   overlay?: boolean;
   /** Use "eager" only for images visible on first paint (hero, main product photo). */
   loading?: "eager" | "lazy";
-  /** 0-100 percentages into the photo to keep visible when object-cover crops it — defaults
-   * to centered (50/50), today's existing behavior, when left unset. */
-  focalX?: number;
-  focalY?: number;
   children?: ReactNode;
 }
 
@@ -36,8 +32,6 @@ export function MediaSwatch({
   iconClassName = "h-2/5 w-2/5",
   overlay = false,
   loading = "lazy",
-  focalX = 50,
-  focalY = 50,
   children,
 }: MediaSwatchProps) {
   return (
@@ -53,7 +47,6 @@ export function MediaSwatch({
           alt=""
           loading={loading}
           decoding="async"
-          style={{ objectPosition: `${focalX}% ${focalY}%` }}
           className="absolute inset-0 h-full w-full object-cover"
         />
       ) : (
