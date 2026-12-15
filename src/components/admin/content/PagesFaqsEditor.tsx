@@ -12,6 +12,7 @@ import { StaticPageBody } from "@/components/storefront/StaticPageBody";
 import { LoadingBlock } from "@/components/ui/Spinner";
 import { QueryError } from "@/components/ui/QueryError";
 import { useToast } from "@/components/ui/ToastProvider";
+import { confirmDialog } from "@/components/ui/ConfirmDialogProvider";
 
 const PAGE_KEYS: { key: PageKey; label: string }[] = [
   { key: "about", label: "About Us" },
@@ -134,7 +135,8 @@ function FaqRow({ faq }: { faq: FaqDto }) {
   }
 
   async function handleRemove() {
-    if (!confirm("Remove this FAQ? This can't be undone.")) return;
+    const ok = await confirmDialog({ message: "Remove this FAQ? This can't be undone.", confirmLabel: "Remove" });
+    if (!ok) return;
     try {
       await deleteFaq.mutateAsync(faq.id);
       toast.success("FAQ removed.");

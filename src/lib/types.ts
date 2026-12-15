@@ -58,8 +58,4 @@ export interface PromoBannerContent {
   imageUrl?: string;
   /** Hex color for the eyebrow/title/button text laid over the banner image. */
   textColor?: string;
-  /** 0-100 percentages into imageUrl marking the point that should stay visible when the
-   * banner's aspect ratio crops it — undefined means centered (today's default crop). */
-  focalX?: number;
-  focalY?: number;
 }
