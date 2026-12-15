@@ -9,12 +9,22 @@ import { BANNER_LABELS, TEXT_COLOR_OPTIONS, type BannerSet } from "@/lib/banners
 import type { PlaceholderTone, PromoBannerContent } from "@/lib/types";
 import { Button } from "@/components/ui/Button";
 import { ImageUpload } from "@/components/admin/ImageUpload";
+import { FocalPointPicker } from "@/components/admin/FocalPointPicker";
 import { PromoBanner } from "@/components/home/PromoBanner";
 import { LoadingBlock } from "@/components/ui/Spinner";
 import { QueryError } from "@/components/ui/QueryError";
 import { useToast } from "@/components/ui/ToastProvider";
 
 const TONE_OPTIONS: PlaceholderTone[] = ["rose", "cream", "charcoal", "gold"];
+
+// Must mirror how HeroSection.tsx/FullWidthPromo.tsx actually render each key live —
+// otherwise this preview shows a different crop than what ends up on the storefront.
+const BANNER_SIZE: Record<keyof BannerSet, "large" | "small"> = {
+  heroMain: "large",
+  heroSide1: "small",
+  heroSide2: "small",
+  fullWidth: "large",
+};
 
 const inputClasses =
   "w-full rounded-lg border border-input-border bg-background px-3.5 py-2.5 text-sm outline-none focus:border-primary";
@@ -60,7 +70,7 @@ function BannerCard({
       <p className="text-sm font-semibold text-foreground">{BANNER_LABELS[bannerKey]}</p>
 
       <div className="mt-3">
-        <PromoBanner content={draft} />
+        <PromoBanner content={draft} size={BANNER_SIZE[bannerKey]} />
       </div>
 
       <div className="mt-4 flex flex-col gap-3">
@@ -102,7 +112,23 @@ function BannerCard({
           value={draft.imageUrl}
           onChange={(url) => update("imageUrl", url)}
           label="Banner Photo"
+          hint={
+            BANNER_SIZE[bannerKey] === "large"
+              ? "For best results, use a wide/landscape photo (around 1600×800) — this banner spans most of the page width."
+              : "For best results, use a wide/landscape photo (around 800×600) — a portrait photo will get cropped tightly."
+          }
         />
+        {draft.imageUrl && (
+          <FocalPointPicker
+            imageUrl={draft.imageUrl}
+            focalX={draft.focalX}
+            focalY={draft.focalY}
+            onChange={(focalX, focalY) => {
+              setDraft((prev) => ({ ...prev, focalX, focalY }));
+              setSaved(false);
+            }}
+          />
+        )}
 
         <div className="grid grid-cols-2 gap-3">
           <label className={labelClasses}>

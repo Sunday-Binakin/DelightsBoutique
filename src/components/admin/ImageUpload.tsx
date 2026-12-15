@@ -8,9 +8,11 @@ interface ImageUploadProps {
   value?: string;
   onChange: (url: string | undefined) => void;
   label?: string;
+  /** Extra guidance shown under the upload control, e.g. a recommended photo shape. */
+  hint?: string;
 }
 
-export function ImageUpload({ value, onChange, label = "Photo" }: ImageUploadProps) {
+export function ImageUpload({ value, onChange, label = "Photo", hint }: ImageUploadProps) {
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState(false);
 
@@ -69,6 +71,7 @@ export function ImageUpload({ value, onChange, label = "Photo" }: ImageUploadPro
       <p className="text-xs text-muted-foreground">
         Until a photo is uploaded, a placeholder illustration is shown instead.
       </p>
+      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
   );
 }

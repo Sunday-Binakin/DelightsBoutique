@@ -16,6 +16,8 @@ function toBanner(dto: BannerDto): PromoBannerContent {
     artCategorySlug: dto.artCategorySlug,
     imageUrl: dto.imageUrl ?? undefined,
     textColor: dto.textColor ?? undefined,
+    focalX: dto.focalX ?? undefined,
+    focalY: dto.focalY ?? undefined,
   };
 }
 

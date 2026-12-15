@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
+import { useRouter } from "next/navigation";
+import { confirmDialog } from "@/components/ui/ConfirmDialogProvider";
 
 const dirtyIds = new Set<string>();
 
@@ -22,8 +24,9 @@ export function hasUnsavedChanges() {
   return dirtyIds.size > 0;
 }
 
-export function confirmDiscardUnsaved() {
-  return !hasUnsavedChanges() || window.confirm(LEAVE_MESSAGE);
+export function confirmDiscardUnsaved(): Promise<boolean> {
+  if (!hasUnsavedChanges()) return Promise.resolve(true);
+  return confirmDialog(LEAVE_MESSAGE);
 }
 
 export function useIsDirty(current: unknown) {
@@ -32,8 +35,12 @@ export function useIsDirty(current: unknown) {
 }
 
 export function useUnsavedChangesGuard() {
+  const router = useRouter();
+
   useEffect(() => {
     function onBeforeUnload(e: BeforeUnloadEvent) {
+      // Tab close / hard reload — the browser's own un-customizable prompt is the only
+      // option here (no custom UI can run synchronously enough to block unload).
       if (dirtyIds.size === 0) return;
       e.preventDefault();
       e.returnValue = "";
@@ -53,10 +60,14 @@ export function useUnsavedChangesGuard() {
       if (next.origin !== here.origin) return;
       if (next.pathname === here.pathname && next.search === here.search) return;
 
-      if (!window.confirm(LEAVE_MESSAGE)) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
+      // Always stop the click here — our confirmation is async, so there's no way to
+      // decide in time to let a synchronous default action (or Next's Link handler) proceed.
+      e.preventDefault();
+      e.stopPropagation();
+
+      confirmDialog(LEAVE_MESSAGE).then((ok) => {
+        if (ok) router.push(`${next.pathname}${next.search}`);
+      });
     }
 
     window.addEventListener("beforeunload", onBeforeUnload);
@@ -65,5 +76,5 @@ export function useUnsavedChangesGuard() {
       window.removeEventListener("beforeunload", onBeforeUnload);
       document.removeEventListener("click", onClickCapture, true);
     };
-  }, []);
+  }, [router]);
 }
