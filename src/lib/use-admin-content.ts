@@ -19,7 +19,10 @@ export function useUpdateSiteSettings() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: updateSiteSettings,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["site-settings"] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["site-settings"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-site-settings"] });
+    },
   });
 }
 

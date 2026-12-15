@@ -1,6 +1,7 @@
 import { apiFetch } from "./client";
 import type {
   AdminSiteSettingsBody,
+  AdminSiteSettingsDto,
   BannerDto,
   BannerKey,
   BannersDto,
@@ -49,6 +50,15 @@ export function getFaqs(): Promise<FaqDto[]> {
 
 export function getTheme(): Promise<ThemeDto> {
   return apiFetch<ThemeDto>("/api/content/theme");
+}
+
+// --- Admin queries -----------------------------------------------------------------
+
+// Unlike getSiteSettings (public), this includes notifyByEmail/notificationEmail/
+// notifyByWhatsapp — the admin settings form needs this to show the admin's actually
+// saved values instead of re-seeding from DEFAULT_SITE_SETTINGS on every load.
+export function getAdminSiteSettings(): Promise<AdminSiteSettingsDto> {
+  return apiFetch<AdminSiteSettingsDto>("/api/admin/content/site-settings");
 }
 
 // --- Admin mutations -------------------------------------------------------------

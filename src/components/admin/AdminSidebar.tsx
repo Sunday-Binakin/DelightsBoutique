@@ -27,8 +27,8 @@ export function AdminSidebar({ session }: { session: SessionDto }) {
   const toast = useToast();
   const visibleItems = NAV_ITEMS.filter((item) => canAccess(session, item.href));
 
-  function handleSignOut() {
-    if (!confirmDiscardUnsaved()) return;
+  async function handleSignOut() {
+    if (!(await confirmDiscardUnsaved())) return;
     logout.mutate(undefined, {
       onSuccess: () => router.push("/admin/login"),
       onError: () => toast.error("Couldn't sign you out. Check your connection and try again."),
