@@ -25,6 +25,17 @@ const BANNER_SIZE: Record<keyof BannerSet, "large" | "small"> = {
   fullWidth: "large",
 };
 
+// The live homepage caps each banner's column at a fixed desktop width (see HeroSection.tsx /
+// FullWidthPromo.tsx's max-w-7xl layout) while this admin card can stretch much wider on a big
+// screen — without this cap the preview crops photos far more aggressively than they'll actually
+// appear live.
+const BANNER_PREVIEW_MAX_WIDTH: Record<keyof BannerSet, number> = {
+  heroMain: 821,
+  heroSide1: 411,
+  heroSide2: 411,
+  fullWidth: 1248,
+};
+
 const inputClasses =
   "w-full rounded-lg border border-input-border bg-background px-3.5 py-2.5 text-sm outline-none focus:border-primary";
 const labelClasses = "flex flex-col gap-1.5 text-sm font-medium text-foreground";
@@ -68,7 +79,7 @@ function BannerCard({
     <div className="rounded-xl border border-border-subtle p-5">
       <p className="text-sm font-semibold text-foreground">{BANNER_LABELS[bannerKey]}</p>
 
-      <div className="mt-3">
+      <div className="mt-3" style={{ maxWidth: BANNER_PREVIEW_MAX_WIDTH[bannerKey] }}>
         <PromoBanner content={draft} size={BANNER_SIZE[bannerKey]} />
       </div>
 
