@@ -17,6 +17,21 @@ const nextConfig: NextConfig = {
     if (!backendApiUrl) return [];
     return [{ source: "/api/:path*", destination: `${backendApiUrl}/api/:path*` }];
   },
+  // The backend sends no Cache-Control header of its own, so this rewrite's responses
+  // have no explicit freshness signal — Vercel's edge network and the browser are each
+  // otherwise free to apply their own default heuristics to a proxied GET, which is
+  // exactly how an admin's edit/delete can go live on the real DB immediately and still
+  // appear stale through this domain. /api/* is always live, mutable data; it must never
+  // be cached by any layer between the browser and the backend. This doesn't touch page
+  // (HTML) caching/ISR for the storefront — only the data-fetching channel itself.
+  async headers() {
+    return [
+      {
+        source: "/api/:path*",
+        headers: [{ key: "Cache-Control", value: "no-store, must-revalidate" }],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

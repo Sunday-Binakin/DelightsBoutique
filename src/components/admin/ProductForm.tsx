@@ -24,6 +24,10 @@ const BADGE_OPTIONS = [
   { value: "bestSeller", label: "Best Seller" },
 ] as const;
 
+function variantKey(size?: string | null, color?: string | null) {
+  return `${size ?? ""}|${color ?? ""}`;
+}
+
 const inputClasses =
   "w-full rounded-lg border border-input-border bg-background px-3.5 py-2.5 text-sm outline-none focus:border-primary disabled:opacity-50";
 const labelClasses = "flex flex-col gap-1.5 text-sm font-medium text-foreground";
@@ -51,7 +55,20 @@ export function ProductForm({ initialProduct }: { initialProduct?: Product }) {
   const [sizes, setSizes] = useState(initialProduct?.sizes?.join(", ") ?? "");
   const [colors, setColors] = useState(initialProduct?.colors?.join(", ") ?? "");
   const [imageUrls, setImageUrls] = useState<string[]>(initialProduct?.imageUrls ?? []);
+  const [variantOverrides, setVariantOverrides] = useState<Map<string, StockStatus>>(
+    () => new Map(initialProduct?.variants?.map((v) => [variantKey(v.size, v.color), v.stockStatus]) ?? []),
+  );
   const [error, setError] = useState("");
+
+  const sizesArr = sizes.trim() ? sizes.split(",").map((s) => s.trim()).filter(Boolean) : [];
+  const colorsArr = colors.trim() ? colors.split(",").map((c) => c.trim()).filter(Boolean) : [];
+  const hasVariantAxes = sizesArr.length > 0 || colorsArr.length > 0;
+  const sizeAxis = sizesArr.length ? sizesArr : [undefined];
+  const colorAxis = colorsArr.length ? colorsArr : [undefined];
+  const variantCombos = sizeAxis.flatMap((s) => colorAxis.map((c) => ({ size: s, color: c })));
+  function variantStatusOf(size?: string, color?: string): StockStatus {
+    return variantOverrides.get(variantKey(size, color)) ?? "inStock";
+  }
 
   useMarkUnsaved(
     useIsDirty({
@@ -68,6 +85,7 @@ export function ProductForm({ initialProduct }: { initialProduct?: Product }) {
       sizes,
       colors,
       imageUrls,
+      variantOverrides: Array.from(variantOverrides.entries()),
     }),
   );
 
@@ -95,9 +113,12 @@ export function ProductForm({ initialProduct }: { initialProduct?: Product }) {
       tone: category?.tone ?? "rose",
       badge: badge === "None" ? undefined : (badge as "new" | "bestSeller"),
       stockStatus,
-      sizes: sizes.trim() ? sizes.split(",").map((s) => s.trim()).filter(Boolean) : undefined,
-      colors: colors.trim() ? colors.split(",").map((c) => c.trim()).filter(Boolean) : undefined,
+      sizes: sizesArr.length ? sizesArr : undefined,
+      colors: colorsArr.length ? colorsArr : undefined,
       imageUrls: imageUrls.length ? imageUrls : undefined,
+      variants: hasVariantAxes
+        ? variantCombos.map((c) => ({ size: c.size, color: c.color, stockStatus: variantStatusOf(c.size, c.color) }))
+        : undefined,
     };
   }
 
@@ -244,22 +265,24 @@ export function ProductForm({ initialProduct }: { initialProduct?: Product }) {
           </label>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
-          <label className={labelClasses}>
-            Stock Status
-            <select
-              value={stockStatus}
-              disabled={saveProduct.isPending}
-              onChange={(e) => setStockStatus(e.target.value as StockStatus)}
-              className={inputClasses}
-            >
-              {STOCK_OPTIONS.map((s) => (
-                <option key={s.value} value={s.value}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
-          </label>
+        <div className={hasVariantAxes ? "grid grid-cols-1 gap-4" : "grid grid-cols-2 gap-4"}>
+          {!hasVariantAxes && (
+            <label className={labelClasses}>
+              Stock Status
+              <select
+                value={stockStatus}
+                disabled={saveProduct.isPending}
+                onChange={(e) => setStockStatus(e.target.value as StockStatus)}
+                className={inputClasses}
+              >
+                {STOCK_OPTIONS.map((s) => (
+                  <option key={s.value} value={s.value}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <label className={labelClasses}>
             Badge
             <select
@@ -298,6 +321,81 @@ export function ProductForm({ initialProduct }: { initialProduct?: Product }) {
             placeholder="Black, Navy"
           />
         </label>
+
+        {hasVariantAxes && (
+          <div className="flex flex-col gap-1.5">
+            <p className="text-sm font-medium text-foreground">
+              Stock by {sizesArr.length && colorsArr.length ? "Size & Color" : sizesArr.length ? "Size" : "Color"}
+            </p>
+            <div className="overflow-x-auto rounded-lg border border-input-border">
+              <table className="w-full text-sm">
+                <tbody>
+                  {sizesArr.length > 0 && colorsArr.length > 0 ? (
+                    <>
+                      <tr className="border-b border-input-border bg-background/50">
+                        <th className="px-3 py-2 text-left font-medium text-muted-foreground"></th>
+                        {colorsArr.map((c) => (
+                          <th key={c} className="px-3 py-2 text-left font-medium text-muted-foreground">
+                            {c}
+                          </th>
+                        ))}
+                      </tr>
+                      {sizesArr.map((s) => (
+                        <tr key={s} className="border-b border-input-border last:border-b-0">
+                          <th className="px-3 py-2 text-left font-medium text-foreground">{s}</th>
+                          {colorsArr.map((c) => (
+                            <td key={c} className="px-3 py-2">
+                              <select
+                                value={variantStatusOf(s, c)}
+                                disabled={saveProduct.isPending}
+                                onChange={(e) =>
+                                  setVariantOverrides((prev) => new Map(prev).set(variantKey(s, c), e.target.value as StockStatus))
+                                }
+                                className={inputClasses}
+                              >
+                                {STOCK_OPTIONS.map((opt) => (
+                                  <option key={opt.value} value={opt.value}>
+                                    {opt.label}
+                                  </option>
+                                ))}
+                              </select>
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </>
+                  ) : (
+                    (sizesArr.length ? sizesArr : colorsArr).map((value) => {
+                      const size = sizesArr.length ? value : undefined;
+                      const color = sizesArr.length ? undefined : value;
+                      return (
+                        <tr key={value} className="border-b border-input-border last:border-b-0">
+                          <th className="px-3 py-2 text-left font-medium text-foreground">{value}</th>
+                          <td className="px-3 py-2">
+                            <select
+                              value={variantStatusOf(size, color)}
+                              disabled={saveProduct.isPending}
+                              onChange={(e) =>
+                                setVariantOverrides((prev) => new Map(prev).set(variantKey(size, color), e.target.value as StockStatus))
+                              }
+                              className={inputClasses}
+                            >
+                              {STOCK_OPTIONS.map((opt) => (
+                                <option key={opt.value} value={opt.value}>
+                                  {opt.label}
+                                </option>
+                              ))}
+                            </select>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
 
         <div className="flex gap-3">
           <Button type="submit" disabled={saveProduct.isPending}>

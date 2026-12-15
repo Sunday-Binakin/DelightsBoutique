@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useMarkUnsaved } from "@/lib/unsaved-changes";
 import { useThemeQuery } from "@/lib/use-theme";
 import { useUpdateTheme } from "@/lib/use-admin-content";
@@ -31,7 +31,14 @@ function ColorPicker({
   onChange: (hex: string) => void;
 }) {
   const [draft, setDraft] = useState(value);
-  useEffect(() => setDraft(value), [value]);
+  // Resync the draft when `value` changes from outside (e.g. the Reset button) — adjusting
+  // state during render instead of in an effect, per React's own guidance, avoids an extra
+  // cascading render and the "setState in effect" warning that comes with it.
+  const [prevValue, setPrevValue] = useState(value);
+  if (value !== prevValue) {
+    setPrevValue(value);
+    setDraft(value);
+  }
 
   return (
     <label className={labelClasses}>

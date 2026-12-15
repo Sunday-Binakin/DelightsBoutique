@@ -16,6 +16,12 @@ export type Tone = "rose" | "cream" | "charcoal" | "gold";
 export type Badge = "new" | "bestSeller" | null;
 export type StockStatus = "inStock" | "lowStock" | "outOfStock";
 
+export interface ProductVariantDto {
+  size: string | null;
+  color: string | null;
+  stockStatus: StockStatus;
+}
+
 export interface ProductDto {
   id: string;
   slug: string;
@@ -37,6 +43,7 @@ export interface ProductDto {
   imageUrls: string[];
   createdAt: string;
   updatedAt: string;
+  variants: ProductVariantDto[];
 }
 
 export interface CreateProductBody {
@@ -56,6 +63,7 @@ export interface CreateProductBody {
   sizes: string[];
   colors: string[];
   imageUrls: string[];
+  variants?: ProductVariantDto[];
 }
 
 export type UpdateProductBody = Partial<CreateProductBody>;

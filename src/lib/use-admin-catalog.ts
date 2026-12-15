@@ -20,6 +20,11 @@ import type { Paginated, ProductDto } from "@/lib/api/types";
 function invalidateCatalog(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: ["products"] });
   queryClient.invalidateQueries({ queryKey: ["categories"] });
+  // The paginated list above is a different cache entry from a single product's own
+  // ["product", slug] query (used by the edit form, cart, checkout, and wishlist) —
+  // without this, any of those keeps serving a product's pre-edit data indefinitely,
+  // since nothing else ever re-triggers that specific query.
+  queryClient.invalidateQueries({ queryKey: ["product"] });
 }
 
 export function useSaveProduct() {
@@ -52,7 +57,12 @@ export function useDeleteProduct() {
     onError: (_err, _slug, context) => {
       context?.lists.forEach(([key, data]) => queryClient.setQueryData(key, data));
     },
-    onSettled: () => invalidateCatalog(queryClient),
+    onSettled: (_data, _error, slug) => {
+      invalidateCatalog(queryClient);
+      // A deleted product's own detail query shouldn't just refetch (that would only
+      // turn into a 404) — drop it outright so nothing can read it as cached data again.
+      queryClient.removeQueries({ queryKey: ["product", slug] });
+    },
   });
 }
 

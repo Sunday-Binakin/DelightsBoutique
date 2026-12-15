@@ -80,6 +80,11 @@ export function fromProduct(product: Product): CreateProductBody {
     sizes: product.sizes ?? [],
     colors: product.colors ?? [],
     imageUrls: product.imageUrls ?? [],
+    variants: product.variants?.map((v) => ({
+      size: v.size ?? null,
+      color: v.color ?? null,
+      stockStatus: v.stockStatus,
+    })),
   };
 }
 
@@ -103,5 +108,8 @@ export function toProduct(dto: ProductDto): Product {
     sizes: dto.sizes.length ? dto.sizes : undefined,
     colors: dto.colors.length ? dto.colors : undefined,
     imageUrls: dto.imageUrls.length ? dto.imageUrls : undefined,
+    variants: dto.variants.length
+      ? dto.variants.map((v) => ({ size: v.size ?? undefined, color: v.color ?? undefined, stockStatus: v.stockStatus }))
+      : undefined,
   };
 }
