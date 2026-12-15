@@ -2,6 +2,12 @@ export type PlaceholderTone = "rose" | "cream" | "charcoal" | "gold";
 
 export type StockStatus = "inStock" | "lowStock" | "outOfStock";
 
+export interface ProductVariant {
+  size?: string;
+  color?: string;
+  stockStatus: StockStatus;
+}
+
 export const BADGE_LABELS: Record<"new" | "bestSeller", string> = {
   new: "New",
   bestSeller: "Best Seller",
@@ -36,6 +42,8 @@ export interface Product {
   colors?: string[];
   /** Uploaded product photos (data URLs) — the first is the cover shown on cards/listings; falls back to the category illustration when empty. */
   imageUrls?: string[];
+  /** Per (size, color) stock overrides — only meaningful when sizes and/or colors is non-empty. */
+  variants?: ProductVariant[];
 }
 
 export interface PromoBannerContent {

@@ -21,6 +21,7 @@ export function makeProductDto(overrides: Partial<ProductDto> & { slug: string }
     imageUrls: [],
     createdAt: "2026-01-01T00:00:00Z",
     updatedAt: "2026-01-01T00:00:00Z",
+    variants: [],
     ...overrides,
   };
 }
